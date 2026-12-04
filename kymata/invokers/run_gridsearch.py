@@ -42,7 +42,7 @@ def get_config_value_with_fallback(config: dict, config_key: str, fallback):
 def main(
         config: A[str, Param("--config")],
         # Transforms
-        transform_name:        A[list[str],                                Param("--transform-name")],
+        transform_names:        A[list[str],                                Param("--transform-name")],
         input_stream:          A[Literal["auditory", "visual", "tactile"], Param("--input-stream")],
         transform_path:        A[str,                                      Param("--transform-path")] = "predicted_function_contours/GMSloudness/stimulisig",
         transform_sample_rate: A[float,                                    Param("--transform_sample_rate")] = 1000,
