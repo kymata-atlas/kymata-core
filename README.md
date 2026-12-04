@@ -1,4 +1,4 @@
-[![Unit Tests Passed](https://github.com/kymata-atlas/kymata-core/actions/workflows/perform-unit-tests.yml/badge.svg)](https://github.com/kymata-atlas/kymata-core/actions/workflows/perform-unit-tests.yml)
+[![Unit Tests Passed](https://github.com/kymata-atlas/kymata-core/actions/workflows/check-test-coverage.yml/badge.svg)](https://github.com/kymata-atlas/kymata-core/actions/workflows/check-test-coverage.yml)
 [![Linting Checks Passed](https://github.com/kymata-atlas/kymata-core/actions/workflows/lint-and-check-formatting.yml/badge.svg)](https://github.com/kymata-atlas/kymata-core/actions/workflows/lint-and-check-formatting.yml)
 [![CodeFactor](https://www.codefactor.io/repository/github/kymata-atlas/kymata-core/badge)](https://www.codefactor.io/repository/github/kymata-atlas/kymata-core)
 [![codecov](https://codecov.io/gh/kymata-atlas/kymata-core/branch/main/graph/badge.svg)](https://codecov.io/gh/kymata-atlas/kymata-core)
