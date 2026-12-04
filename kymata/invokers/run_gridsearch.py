@@ -8,7 +8,6 @@ from cyclopts import App, Parameter as Param
 
 import numpy as np
 
-
 from kymata.datasets.data_root import data_root_path
 from kymata.entities.contours import PredictedContour, PredictedContourSet
 from kymata.gridsearch.plain import do_gridsearch
@@ -42,12 +41,11 @@ def get_config_value_with_fallback(config: dict, config_key: str, fallback):
 def main(
         config: A[str, Param("--config")],
         # Transforms
-        transform_names:        A[list[str],                                Param("--transform-name")],
+        transform_names:       A[list[str],                                Param("--transform-name", consume_multiple=True)],
         input_stream:          A[Literal["auditory", "visual", "tactile"], Param("--input-stream")],
         transform_path:        A[str,                                      Param("--transform-path")] = "predicted_function_contours/GMSloudness/stimulisig",
         transform_sample_rate: A[float,                                    Param("--transform_sample_rate")] = 1000,
         replace_nans:          A[Literal["zero", "mean"] | None,           Param("--replace_nans")] = None,
-
         # Paths
         emeg_dir:                     A[str,            Param("--emeg-dir")] = "interim_preprocessing_files/3_trialwise_sensorspace/evoked_data/",
         data_root:                    A[Path,           Param("--data-root")] = Path("/imaging/projects/cbu/kymata/data/"),
