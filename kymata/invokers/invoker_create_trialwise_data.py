@@ -1,7 +1,8 @@
 from logging import basicConfig, INFO
 from pathlib import Path
+from typing import Annotated as A
 
-from cyclopts import App
+from cyclopts import App, Parameter as Param
 
 from kymata.entities.rudimentary import get_coerce
 from kymata.io.config import load_config, get_root_dir
@@ -14,7 +15,7 @@ _app = App()
 
 @_app.default
 def main(
-        config: str = "dataset4.yaml",
+        config_filename: A[str, Param("--config")] = "dataset4.yaml",
 ) -> None:
     """
     Create trialwise data
@@ -23,7 +24,7 @@ def main(
         config:
 
     """
-    config = load_config(Path(__file__).parent.parent / "dataset_config" / config)
+    config = load_config(Path(__file__).parent.parent / "dataset_config" / config_filename)
     check_drift = config.get("check_drift_and_delay", False)
 
     create_trialwise_data(

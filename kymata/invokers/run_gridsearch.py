@@ -2,10 +2,12 @@ from logging import getLogger, basicConfig, INFO
 from pathlib import Path
 import time
 from sys import stdout
-from typing import Optional, Literal, Annotated
+from typing import Optional, Literal, Annotated as A
+
+from cyclopts import App, Parameter as Param
 
 import numpy as np
-from cyclopts import App, Parameter
+
 
 from kymata.datasets.data_root import data_root_path
 from kymata.entities.contours import PredictedContour, PredictedContourSet
@@ -38,38 +40,39 @@ def get_config_value_with_fallback(config: dict, config_key: str, fallback):
 
 @_app.default
 def main(
-        config: str,
+        config: A[str, Param("--config")],
         # Transforms
-        transform_names: Annotated[list[str], Parameter(consume_multiple=True)],
-        input_stream: Literal["auditory", "visual", "tactile"],
-        transform_path: str = "predicted_function_contours/GMSloudness/stimulisig",
-        transform_sample_rate: float = 1000,
-        replace_nans: Optional[Literal["zero", "mean"]] = None,
+        transform_names:        A[list[str],                                Param("--transform-name")],
+        input_stream:          A[Literal["auditory", "visual", "tactile"], Param("--input-stream")],
+        transform_path:        A[str,                                      Param("--transform-path")] = "predicted_function_contours/GMSloudness/stimulisig",
+        transform_sample_rate: A[float,                                    Param("--transform_sample_rate")] = 1000,
+        replace_nans:          A[Literal["zero", "mean"] | None,           Param("--replace_nans")] = None,
+
         # Paths
-        emeg_dir: str = "interim_preprocessing_files/3_trialwise_sensorspace/evoked_data/",
-        data_root: Path = Path("/imaging/projects/cbu/kymata/data/"),
-        save_name: Optional[str] = None,
-        save_expression_set_location: Optional[Path] = None,
-        save_plot_location: Optional[Path] = None,
+        emeg_dir:                     A[str,            Param("--emeg-dir")] = "interim_preprocessing_files/3_trialwise_sensorspace/evoked_data/",
+        data_root:                    A[Path,           Param("--data-root")] = Path("/imaging/projects/cbu/kymata/data/"),
+        save_name:                    A[Optional[str],  Param("--save-name")] = None,
+        save_expression_set_location: A[Optional[Path], Param("--save-expression-set-location")] = None,
+        save_plot_location:           A[Optional[Path], Param("--save-plot-location")] = None,
         # Participants
-        single_participant_override: Optional[str] = None,
-        ave_mode: Literal["ave", "concatenate"] = "ave",
+        single_participant_override: A[str | None,                    Param("--single-participant-override")] = None,
+        ave_mode:                    A[Literal["ave", "concatenate"], Param("--ave-mode")] = "ave",
         # Data
-        resample: float = 200,
-        seconds_per_split: float = 1,
-        n_splits: int = 400,
-        n_derangements: int = 6,
-        start_latency: float = -0.2,
-        emeg_t_start: float = -0.2,
+        resample:          A[float, Param("--resample")] = 200,
+        seconds_per_split: A[float, Param("--seconds-per-split")] = 1,
+        n_splits:          A[int,   Param("--n-splits")] = 400,
+        n_derangements:    A[int,   Param("--n-derangements")] = 6,
+        start_latency:     A[float, Param("--start-latency")] = -0.2,
+        emeg_t_start:      A[float, Param("--emeg-t-start")] = -0.2,
         # For source space
-        use_inverse_operator: bool = False,
-        inverse_operator_suffix: str = "_ico5-3L-loose02-cps-nodepth-fusion-inv.fif",
-        morph: bool = False,
-        snr: float = 3,
+        use_inverse_operator:    A[bool,  Param("--use-inverse-operator")] = False,
+        inverse_operator_suffix: A[str,   Param("--inverse-operator-suffix")] = "_ico5-3L-loose02-cps-nodepth-fusion-inv.fif",
+        morph:                   A[bool,  Param("--morph")] = False,
+        snr:                     A[float, Param("--snr")] = 3,
         # Output options
-        plot_top_channels: bool = False,
+        plot_top_channels:       A[bool,  Param("--plot-top-channels")] = False,
         # Analysis specific
-        overwrite: bool = False,
+        overwrite:               A[bool,  Param("--overwrite")] = False,
 ) -> None:
     """
     Run the plain gridsearch.

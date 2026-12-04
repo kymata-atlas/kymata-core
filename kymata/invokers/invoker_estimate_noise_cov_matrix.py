@@ -1,7 +1,8 @@
 from logging import basicConfig, INFO
 from pathlib import Path
+from typing import Annotated as A
 
-from cyclopts import App
+from cyclopts import App, Parameter as Param
 
 from kymata.io.config import load_config, get_root_dir
 from kymata.io.logging import log_message, date_format
@@ -13,15 +14,15 @@ _app = App()
 
 @_app.default
 def main(
-        config: str = "dataset4.yaml",
+        config_filename: A[str, Param("--config")] = "dataset4.yaml",
 ):
     """
     Create Trialwise Data
     
     Args:
-        config (str): Name of the config .yaml file to use. 
+        config_filename (str): Name of the config .yaml file to use.
     """
-    config = load_config(Path(__file__).parent.parent / "dataset_config" / config)
+    config = load_config(Path(__file__).parent.parent / "dataset_config" / config_filename)
 
     estimate_noise_cov(
         data_root_dir=get_root_dir(config),
