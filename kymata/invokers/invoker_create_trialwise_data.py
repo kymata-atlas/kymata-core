@@ -1,7 +1,8 @@
 from logging import basicConfig, INFO
 from pathlib import Path
+from typing import Annotated as A
 
-from cyclopts import App
+from cyclopts import App, Parameter as Param
 
 from kymata.io.config import load_config, get_root_dir
 from kymata.io.logging import log_message, date_format
@@ -13,7 +14,7 @@ _app = App()
 
 @_app.default
 def main(
-        config_filename: str = "dataset4.yaml",
+        config_filename: A[str, Param("--config")] = "dataset4.yaml",
 ) -> None:
     """
     Create trialwise data
