@@ -247,7 +247,7 @@ def create_current_estimation_prerequisites(data_root_dir, config: dict):
 
     import ipdb; ipdb.set_trace()
 
-    # co-register data (make sure the MEG and EEG is aligned to the head)
+    # co-register data (make sure the MEG and EEG is aligned to the head
     # this will save a trans .fif file
     for participant in list_of_participants:
        mne.gui.coregistration(subject=participant, subjects_dir=mri_structurals_directory, block=True)
@@ -263,6 +263,7 @@ def create_current_estimation_prerequisites(data_root_dir, config: dict):
             conductivity=conductivity,
             subjects_dir=mri_structurals_directory,
         )
+        # Refer to https://mne.tools/stable/auto_tutorials/forward/80_fix_bem_in_blender.html if RuntimeError: Surface inner skull is not completely inside surface outer skull
         bem_sol = mne.make_bem_solution(model)
         output_filename = participant + "-5120-5120-5120-bem-sol.fif"
         mne.bem.write_bem_solution(
@@ -461,7 +462,7 @@ def create_forward_model_and_inverse_solution(data_root_dir, config: dict):
                 )                
 
         inverse_operator = mne.minimum_norm.make_inverse_operator(
-            raw.info,  # note this file is only used for the sensor positions.
+            raw.info,
             fwd,
             noise_cov,
             loose=0.2,

@@ -27,7 +27,10 @@ channels=(L6768 R8874)
 latencies=(165.0 160.0)
 
 export PATH="$HOME/.local/bin:$PATH"
-cd /imaging/projects/cbu/kymata/analyses/tianyi/touch/kymata-core/ # Change to your own path to kymata-core
+# Change this to your own path to where kymata is installed.
+# If running from kymata-core, this is the path to kymata-core.
+# If running with kymata as a dependency, it is the root directory of your project.
+cd /imaging/projects/cbu/kymata/analyses/tianyi/touch/kymata-core/
 source $(poetry env info --path)/bin/activate
 for ((i=0; i<${#channels[@]}; i++)); do
   python kymata/invokers/run_gridsearch.py \

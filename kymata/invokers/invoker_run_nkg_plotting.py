@@ -317,7 +317,6 @@ def main():
         #     fig_4.savefig(Path(path_to_nkg_files, 'new_fwd', 'two_reps_without_11_thumb', 'plots', f"Vert_disp_brain_{i}.png"))
 
 
-
 if __name__ == "__main__":
     basicConfig(format=log_message, datefmt=date_format, level=INFO)
     main()

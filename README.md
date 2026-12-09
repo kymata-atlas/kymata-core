@@ -1,4 +1,4 @@
-[![Unit Tests Passed](https://github.com/kymata-atlas/kymata-core/actions/workflows/perform-unit-tests.yml/badge.svg)](https://github.com/kymata-atlas/kymata-core/actions/workflows/perform-unit-tests.yml)
+[![Unit Tests Passed](https://github.com/kymata-atlas/kymata-core/actions/workflows/check-test-coverage.yml/badge.svg)](https://github.com/kymata-atlas/kymata-core/actions/workflows/check-test-coverage.yml)
 [![Linting Checks Passed](https://github.com/kymata-atlas/kymata-core/actions/workflows/lint-and-check-formatting.yml/badge.svg)](https://github.com/kymata-atlas/kymata-core/actions/workflows/lint-and-check-formatting.yml)
 [![CodeFactor](https://www.codefactor.io/repository/github/kymata-atlas/kymata-core/badge)](https://www.codefactor.io/repository/github/kymata-atlas/kymata-core)
 [![codecov](https://codecov.io/gh/kymata-atlas/kymata-core/branch/main/graph/badge.svg)](https://codecov.io/gh/kymata-atlas/kymata-core)
@@ -38,7 +38,7 @@ _Kymata Core_ is the central codebase underlying the [Kymata Atlas](https://kyma
 The central pipeline includes:
 * Standard preprocessing and source localisation steps for neural sensor data (MEG, EEG, ECoG);
 * Gridsearch approaches for transform mapping;
-* Information Processing Pathway Map[^2] generation (both offline generation and evaluation);
+* Information Processing Pathway Map[^2] (IPPM) generation (both offline generation and evaluation);
 * Plotting functionality
 
 The codebase is released under an MIT license to ensure the transparency of the results in the Kymata Atlas. While

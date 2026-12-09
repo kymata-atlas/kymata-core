@@ -8,10 +8,10 @@ from numpy.typing import NDArray
 from scipy import stats
 
 from kymata.entities.datatypes import Channel, Latency
-from kymata.entities.transform import Transform
+from kymata.entities.contours import PredictedContour
 from kymata.math.combinatorics import generate_derangement
 from kymata.io.layouts import SensorLayout
-from kymata.math.vector import normalize, get_stds
+from kymata.math.vector import normalize, window_stds_unnorm
 from kymata.entities.expression import ExpressionSet, SensorExpressionSet, HexelExpressionSet
 from kymata.math.probability import LOGP_BASE, p_to_logp
 from kymata.plot.gridsearch import plot_top_five_channels_of_gridsearch
@@ -21,7 +21,7 @@ _logger = getLogger(__name__)
 
 def do_gridsearch(
     emeg_values: NDArray,  # chans x reps x time
-    transform: Transform,
+    contour: PredictedContour,
     channel_names: list,
     channel_space: str,
     start_latency: float,  # seconds
@@ -41,6 +41,7 @@ def do_gridsearch(
     selected_chan: Optional[int] = None,
     selected_lat_ms: Optional[Latency] = None,
     save_selected_distribution_to: Optional[Path] = None,
+    seed: int | None = None,
 ) -> ExpressionSet:
     """
     Perform a grid search over all hexels for all latencies using EMEG data and a given transform.
@@ -51,7 +52,7 @@ def do_gridsearch(
 
     Args:
         emeg_values (NDArray): A 2D array of EMEG values with shape (channels, reps, time).
-        transform (Transform): The transform against which the EMEG data will be correlated. It should
+        contour (PredictedContour): The transform against which the EMEG data will be correlated. It should
             have a `values` attribute representing the transform's values and a `sample_rate`
             attribute indicating its sample rate.
         channel_names (list): List of channel names corresponding to the EMEG data. For 'sensor' space,
@@ -80,6 +81,8 @@ def do_gridsearch(
             at the selected latench. If None (the default), use the best latency.
         save_selected_distribution_to (Path, optional): If provided and not None: save the distribution to the specified
             file or directory. If None (the default), don't save.
+        seed: (int, optional): Use this random seed in the gridsearch. If None (the default), a random seed will not
+            be set.
 
     Returns:
         ExpressionSet: An ExpressionSet object (either SensorExpressionSet or HexelExpressionSet)
@@ -95,23 +98,24 @@ def do_gridsearch(
 
     # Set random seed to keep derangement orderings
     # deterministic between runs
-    np.random.seed(17)
+    if seed is not None:
+        np.random.seed(seed)
 
     channel_space = channel_space.lower()
     if channel_space not in {"sensor", "source"}:
         raise NotImplementedError(channel_space)
 
     # We'll need to downsample the EMEG to match the transform's sample rate
-    if emeg_sample_rate != transform.sample_rate:
+    if emeg_sample_rate != contour.sample_rate_hz:
         _logger.warning(f"Data sample rate ({emeg_sample_rate} Hz) and "
-                        f"transform sample rate ({transform.sample_rate} Hz) differ. "
+                        f"transform sample rate ({contour.sample_rate_hz} Hz) differ. "
                         f"Data will be down-sampled.")
-    downsample_ratio = emeg_sample_rate / transform.sample_rate
+    downsample_ratio = emeg_sample_rate / contour.sample_rate_hz
     if downsample_ratio.is_integer():
-        downsample_rate: int = int(emeg_sample_rate / transform.sample_rate)
+        downsample_rate: int = int(emeg_sample_rate / contour.sample_rate_hz)
     else:
         raise ValueError(f"Data sample rate ({emeg_sample_rate} Hz) and "
-                         f"transform sample rate ({transform.sample_rate} Hz) are incompatible.")
+                         f"transform sample rate ({contour.sample_rate_hz} Hz) are incompatible.")
 
     n_samples_per_split = int(seconds_per_split * emeg_sample_rate * 2 // downsample_rate)
 
@@ -120,15 +124,15 @@ def do_gridsearch(
 
     _logger.info(f"Total EMEG length is {emeg_values.shape[2] / emeg_sample_rate:.2f} s"
                  f" @ {emeg_sample_rate} Hz")
-    _logger.info(f"Total transform length is {transform.values.shape[0] / transform.sample_rate:.2f} s"
-                 f" @ {transform.sample_rate} Hz")
+    _logger.info(f"Total transform length is {contour.values.shape[0] / contour.sample_rate_hz:.2f} s"
+                 f" @ {contour.sample_rate_hz} Hz")
 
     trans_length = n_splits * n_trans_samples_per_split
-    if trans_length < transform.values.shape[0]:
+    if trans_length < contour.values.shape[0]:
         _logger.warning(f"WARNING: not using full length of the file (only using {n_splits * seconds_per_split:.2f}s)")
-        trans = transform.values[:trans_length].reshape(n_splits, n_trans_samples_per_split)
+        trans = contour.values[:trans_length].reshape(n_splits, n_trans_samples_per_split)
     else:
-        trans = transform.values.reshape(n_splits, n_trans_samples_per_split)
+        trans = contour.values.reshape(n_splits, n_trans_samples_per_split)
 
     # In case trans contains a fully constant split, normalize will involve a divide by zero error, resulting in a nan
     # which will infect everything downstream. Rather than try and catch and fix that, we instead kick it back to the
@@ -138,7 +142,7 @@ def do_gridsearch(
     except (ZeroDivisionError, FloatingPointError) as ex:
         _logger.error("Could not normalize transform.")
         _logger.error(
-            f"It's possible that the {transform.name} transform contains a constant {seconds_per_split}-second "
+            f"It's possible that the {contour.name} transform contains a constant {seconds_per_split}-second "
             "segment, which is invalid for gridsearch. Try increasing the seconds-per-split to greater than "
             f"{seconds_per_split} seconds, and adjust `n_splits` accordingly"
         )
@@ -183,7 +187,7 @@ def do_gridsearch(
 
     # Fast cross-correlation using FFT
     normalize(emeg_reshaped, inplace=True)
-    emeg_stds = get_stds(emeg_reshaped, n_trans_samples_per_split)
+    emeg_stds = window_stds_unnorm(emeg_reshaped, n_trans_samples_per_split)
     emeg_reshaped = np.fft.rfft(emeg_reshaped, n=n_samples_per_split, axis=-1)
     F_trans = np.conj(np.fft.rfft(trans, n=n_samples_per_split, axis=-1))
     if n_reps > 1:
@@ -266,22 +270,20 @@ def do_gridsearch(
         del F_trans
 
         plot_top_five_channels_of_gridsearch(
-            corrs=corrs,
-            auto_corrs=auto_corrs,
-            transform=transform,
-            n_reps=n_reps,
-            n_splits=n_splits,
-            n_samples_per_split=n_samples_per_split,
             latencies=latencies_ms,
+            corrs=corrs,
+            transform_name=contour.name,
+            auto_corr=auto_corrs,
             save_to=plot_location,
-            log_pvalues=log_pvalues,
+            logp_values=log_pvalues,
             overwrite=overwrite,
+            error_band_scaling_factor=0.1,  # @neukym: For visualisation only
         )
         del auto_corrs
 
     if channel_space == "sensor":
         es = SensorExpressionSet(
-            transforms=transform.name,
+            transforms=contour.name,
             latencies=latencies_ms / 1000,  # seconds
             sensors=channel_names,
             data=log_pvalues,
@@ -289,7 +291,7 @@ def do_gridsearch(
         )
     elif channel_space == "source":
         es = HexelExpressionSet(
-            transforms=transform.name,
+            transforms=contour.name,
             latencies=latencies_ms / 1000,  # seconds
             hexels_lh=channel_names[0],
             hexels_rh=channel_names[1],
