@@ -136,6 +136,9 @@ def main():
     else:
         raise NotImplementedError()
     
+    args.save_expression_set_location.mkdir(exist_ok=True)
+    args.save_plot_location.mkdir(exist_ok=True)
+    
     if input_stream != "tactile":
 
         reps = [f"_rep{i}" for i in range(8)] + [
@@ -324,6 +327,8 @@ def main():
 
             if num_reps > 1:
                 emeg_filenames = []
+                if args.single_participant_override is not None:
+                    participants = [args.single_participant_override]
                 for p in participants:
                     if (not (i == 1 and '11' in p) and len(participants) >= 3) or len(participants) < 3:
                         if (
@@ -454,8 +459,8 @@ def main():
                     plot_top_five_channels=args.plot_top_channels,
                     overwrite=args.overwrite,
                     emeg_layout=sensor_layout,
-                    selected_hemi=args.selected_chan[0],
-                    selected_chan=int(args.selected_chan[1:]),
+                    selected_hemi=args.selected_chan[0] if args.selected_chan is not None else None,
+                    selected_chan=int(args.selected_chan[1:]) if args.selected_chan is not None else None,
                     selected_lat_ms=args.selected_lat_ms,
                     save_selected_distribution_to=Path(args.save_expression_set_location),
                 )
@@ -480,11 +485,15 @@ def main():
             gc.collect()
 
 
+        if args.save_name is not None:
+            file_name = args.save_name
+        else:
+            file_name = "all_tactile"
         es_save_path = Path(
-                args.save_expression_set_location, 'all_tactile'
+                args.save_expression_set_location, file_name
             ).with_suffix(".nkg")
-        fig_save_path = Path(args.save_plot_location, 'all_tactile').with_suffix(".png")
-
+        fig_save_path = Path(args.save_plot_location, file_name).with_suffix(".png")
+        fig_save_path.parent.mkdir(exist_ok=True)
 
         save_expression_set(
                     all_es,

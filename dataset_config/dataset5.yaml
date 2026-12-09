@@ -20,19 +20,19 @@ participants: [
                 # 'participant_08',
                 # 'participant_09',
                 # 'participant_10',
-                'participant_11',
-                'participant_11b',
+                # 'participant_11',   # not used in paper due to polydactyly
+                # 'participant_11b',  # not used in paper due to polydactyly
                 # 'participant_11b_emeg',
-                'participant_12',
-                'participant_13',
-                'participant_14',
-                'participant_15',
-                'participant_16',
-                'participant_17',
-                'participant_18',
-                'participant_19'
+                # 'participant_12',
+                # 'participant_13',
+                # 'participant_14',
+                # 'participant_15',
+                # 'participant_16',
+                # 'participant_17',
+                # 'participant_18',    # four runs
+                'participant_19'   # three runs
               ]
-number_of_runs: 5                    # number of runs (think about how runs can be different for each participant)
+number_of_runs: 3                    # number of runs (think about how runs can be different for each participant)
 repetitions_per_runs: 2              # number of repetitions per run
 stimulus_length: 400                 # seconds
 mri_structural_type: "T1"            # T1 | flash
