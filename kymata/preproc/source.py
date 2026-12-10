@@ -39,20 +39,8 @@ def load_single_emeg(
     if inverse_operator_path is None:
         ch_names_path = Path(emeg_path.parent, "ch_names.npy")
 
-    if (
-        isfile(emeg_path_npy)
-        and (not need_names)
-        and (inverse_operator_path is None)
-        and (morph_path is None)
-    ):
-        # Load npy-format sensor data
-        channel_names: NDArray = np.load(ch_names_path)
-        emeg = np.load(emeg_path_npy)
-
-        return emeg, channel_names.tolist()
-
-    _logger.info(f"Reading EMEG evokeds from {emeg_path_fif}")
-    evoked = mne.read_evokeds(emeg_path_fif, verbose=False)
+    _logger.info(f"Reading EMEG evokeds from {emeg_path}")
+    evoked = mne.read_evokeds(emeg_path, verbose=False)
     assert len(evoked) == 1
     evoked = evoked[0]
 
