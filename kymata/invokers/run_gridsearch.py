@@ -190,13 +190,21 @@ def main(
             run_transform_names = transform_names
         else:
             # The unsuffixed diagnostic 'test' contour is evaluated on run 1 only.
-            # Other transforms retain their run-specific names in the ExpressionSet.
-            run_transform_names = [
-                name if name == "test" else f"{name}_{run}"
-                for name in transform_names if name != "test" or run == 1
-            ]
+            # Explicitly numbered transforms already identify their tactile run.
+            run_transform_names = []
+            for name in transform_names:
+                if name == "test":
+                    if run == 1:
+                        run_transform_names.append(name)
+                    continue
+                run_match = re.search(r"(?:^|_)D?(\d+)(?:_|$)", name, re.IGNORECASE)
+                if run_match:
+                    if int(run_match.group(1)) == run:
+                        run_transform_names.append(name)
+                else:
+                    run_transform_names.append(f"{name}_{run}")
             if not run_transform_names:
-                break
+                continue
             emeg_filenames = _tactile_filenames(participants, run, num_reps)
 
         if not emeg_filenames:
